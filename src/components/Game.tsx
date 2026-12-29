@@ -13,7 +13,7 @@ import { WinnerModal } from "./WinnerModal";
 type Phase = "idle" | "counting" | "retrying" | "revealing" | "gameover";
 
 const COUNTDOWN_STEPS = ["Rock", "Paper", "Scissor", "Go!"];
-const STEP_DURATION_MS = 650;
+const STEP_DURATION_MS = 850;
 // Gesture readings are sampled from this step onward — "Go!", the final step.
 const CAPTURE_FROM_STEP = 3;
 // How often to sample the live gesture while capturing. Sampling on an
