@@ -37,8 +37,8 @@ export function classifyGesture(landmarks: Landmark[]): Gesture {
   const [index, middle, ring, pinky] = extended;
   const extendedCount = extended.filter(Boolean).length;
 
-  if (extendedCount <= 1) return "rock";
-  if (extendedCount >= 3) return "paper";
-  if (index && middle && !ring) return "scissors";
+  if (extendedCount === 0) return "rock";
+  if (extendedCount === 4) return "paper";
+  if (index && middle && !ring && !pinky) return "scissors";
   return "unclear";
 }
