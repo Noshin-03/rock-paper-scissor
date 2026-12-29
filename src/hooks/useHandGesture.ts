@@ -1,6 +1,6 @@
 "use client";
 
-import { FilesetResolver, HandLandmarker, type HandLandmarkerResult } from "@mediapipe/tasks-vision";
+import { FilesetResolver, HandLandmarker } from "@mediapipe/tasks-vision";
 import { useEffect, useRef, useState } from "react";
 import { classifyGesture, isThumbsUp, type Gesture } from "@/lib/gesture";
 
@@ -38,46 +38,10 @@ function describeCameraError(error: unknown): string {
   return "Couldn't access the camera. Check your browser's camera permissions and try again.";
 }
 
-/** Draws the current video frame, then the detected hand's landmarks on top of it. */
-function drawFrame(
-  ctx: CanvasRenderingContext2D,
-  video: HTMLVideoElement,
-  result: HandLandmarkerResult,
-  width: number,
-  height: number
-) {
+/** Draws the current video frame to the canvas — no landmark overlay, that's kept for classification only. */
+function drawFrame(ctx: CanvasRenderingContext2D, video: HTMLVideoElement, width: number, height: number) {
   ctx.clearRect(0, 0, width, height);
   ctx.drawImage(video, 0, 0, width, height);
-
-  const connections: Array<[number, number]> = [
-    [0, 1], [1, 2], [2, 3], [3, 4], // thumb
-    [0, 5], [5, 6], [6, 7], [7, 8], // index
-    [5, 9], [9, 10], [10, 11], [11, 12], // middle
-    [9, 13], [13, 14], [14, 15], [15, 16], // ring
-    [13, 17], [17, 18], [18, 19], [19, 20], // pinky
-    [0, 17],
-  ];
-
-  for (const landmarks of result.landmarks) {
-    ctx.strokeStyle = "#6fa98c";
-    ctx.lineWidth = 4;
-    ctx.lineCap = "round";
-    ctx.shadowColor = "#6fa98c";
-    ctx.shadowBlur = 6;
-    for (const [a, b] of connections) {
-      ctx.beginPath();
-      ctx.moveTo(landmarks[a].x * width, landmarks[a].y * height);
-      ctx.lineTo(landmarks[b].x * width, landmarks[b].y * height);
-      ctx.stroke();
-    }
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = "#c9a361";
-    for (const point of landmarks) {
-      ctx.beginPath();
-      ctx.arc(point.x * width, point.y * height, 4, 0, 2 * Math.PI);
-      ctx.fill();
-    }
-  }
 }
 
 /**
@@ -141,7 +105,7 @@ export function useHandGesture(): UseHandGesture {
             canvas.width = videoRef.current.videoWidth;
             canvas.height = videoRef.current.videoHeight;
             const ctx = canvas.getContext("2d");
-            if (ctx) drawFrame(ctx, videoRef.current, result, canvas.width, canvas.height);
+            if (ctx) drawFrame(ctx, videoRef.current, canvas.width, canvas.height);
           }
 
           if (result.landmarks.length > 0) {
