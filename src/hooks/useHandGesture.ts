@@ -12,6 +12,8 @@ interface UseHandGesture {
   status: CameraStatus;
   errorMessage: string | null;
   gesture: Gesture | "none";
+  /** Mirrors `gesture` on every detected frame, even when the value repeats — use this to sample readings over time (e.g. during capture), since React skips re-renders for unchanged state. */
+  gestureRef: React.MutableRefObject<Gesture | "none">;
   handPresent: boolean;
   retry: () => void;
 }
@@ -88,6 +90,7 @@ export function useHandGesture(): UseHandGesture {
   const [status, setStatus] = useState<CameraStatus>("loading");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [gesture, setGesture] = useState<Gesture | "none">("none");
+  const gestureRef = useRef<Gesture | "none">("none");
   const [handPresent, setHandPresent] = useState(false);
   const [retryToken, setRetryToken] = useState(0);
 
@@ -139,9 +142,12 @@ export function useHandGesture(): UseHandGesture {
           }
 
           if (result.landmarks.length > 0) {
+            const detected = classifyGesture(result.landmarks[0]);
+            gestureRef.current = detected;
             setHandPresent(true);
-            setGesture(classifyGesture(result.landmarks[0]));
+            setGesture(detected);
           } else {
+            gestureRef.current = "none";
             setHandPresent(false);
             setGesture("none");
           }
@@ -173,6 +179,7 @@ export function useHandGesture(): UseHandGesture {
     status,
     errorMessage,
     gesture,
+    gestureRef,
     handPresent,
     retry: () => setRetryToken((token) => token + 1),
   };

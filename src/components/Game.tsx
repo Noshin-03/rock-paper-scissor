@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useHandGesture } from "@/hooks/useHandGesture";
 import { modeChoice, pickComputerChoice, resolveRound, WIN_SCORE, type Choice, type Outcome } from "@/lib/game";
 import { CameraView } from "./CameraView";
@@ -14,15 +14,20 @@ type Phase = "idle" | "counting" | "retrying" | "revealing" | "gameover";
 
 const COUNTDOWN_STEPS = ["Rock", "Paper", "Scissor", "Go!"];
 const STEP_DURATION_MS = 650;
-// Gesture readings are buffered from this step onward (the final second of the countdown).
+// Gesture readings are sampled from this step onward (the final second of the countdown).
 const CAPTURE_FROM_STEP = 2;
+// How often to sample the live gesture while capturing. Sampling on an
+// interval (rather than reacting to gesture state changes) matters because
+// React skips re-renders when a state update repeats the same value — which
+// is exactly what happens when the player holds a steady gesture.
+const SAMPLE_INTERVAL_MS = 80;
 
 function wait(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 export function Game() {
-  const { videoRef, canvasRef, status, errorMessage, gesture, handPresent, retry } = useHandGesture();
+  const { videoRef, canvasRef, status, errorMessage, gesture, gestureRef, handPresent, retry } = useHandGesture();
 
   const [scores, setScores] = useState({ player: 0, computer: 0 });
   const [phase, setPhase] = useState<Phase>("idle");
@@ -30,15 +35,10 @@ export function Game() {
   const [retryMessage, setRetryMessage] = useState<string | null>(null);
   const [result, setResult] = useState<{ player: Choice; computer: Choice; outcome: Outcome } | null>(null);
 
-  const capturingRef = useRef(false);
   const bufferRef = useRef<Array<typeof gesture>>([]);
   const busyRef = useRef(false);
   const scoresRef = useRef(scores);
   scoresRef.current = scores;
-
-  useEffect(() => {
-    if (capturingRef.current) bufferRef.current.push(gesture);
-  }, [gesture]);
 
   async function playRound() {
     if (busyRef.current) return;
@@ -49,12 +49,15 @@ export function Game() {
     setPhase("counting");
     bufferRef.current = [];
 
+    let sampleId: ReturnType<typeof setInterval> | null = null;
     for (let i = 0; i < COUNTDOWN_STEPS.length; i++) {
       setCountdownLabel(COUNTDOWN_STEPS[i]);
-      if (i >= CAPTURE_FROM_STEP) capturingRef.current = true;
+      if (i === CAPTURE_FROM_STEP) {
+        sampleId = setInterval(() => bufferRef.current.push(gestureRef.current), SAMPLE_INTERVAL_MS);
+      }
       await wait(STEP_DURATION_MS);
     }
-    capturingRef.current = false;
+    if (sampleId) clearInterval(sampleId);
 
     const playerChoice = modeChoice(bufferRef.current);
 

@@ -32,13 +32,13 @@ function distance(a: Landmark, b: Landmark): number {
 export function classifyGesture(landmarks: Landmark[]): Gesture {
   const wrist = landmarks[WRIST];
   const extended = FINGERS.map(
-    ({ tip, pip }) => distance(wrist, landmarks[tip]) > distance(wrist, landmarks[pip]) * 1.15
+    ({ tip, pip }) => distance(wrist, landmarks[tip]) > distance(wrist, landmarks[pip]) * 1.1
   );
   const [index, middle, ring, pinky] = extended;
   const extendedCount = extended.filter(Boolean).length;
 
-  if (extendedCount === 0) return "rock";
-  if (extendedCount === 4) return "paper";
-  if (index && middle && !ring && !pinky) return "scissors";
+  if (extendedCount <= 1) return "rock";
+  if (extendedCount >= 3) return "paper";
+  if (index && middle && !ring) return "scissors";
   return "unclear";
 }
