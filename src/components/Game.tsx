@@ -12,7 +12,7 @@ import { WinnerModal } from "./WinnerModal";
 
 type Phase = "idle" | "counting" | "retrying" | "revealing" | "gameover";
 
-const COUNTDOWN_STEPS = ["3", "2", "1", "Show!"];
+const COUNTDOWN_STEPS = ["Rock", "Paper", "Scissor", "Go!"];
 const STEP_DURATION_MS = 650;
 // Gesture readings are buffered from this step onward (the final second of the countdown).
 const CAPTURE_FROM_STEP = 2;
