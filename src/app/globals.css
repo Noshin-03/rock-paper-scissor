@@ -2,11 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --font-display: "Fredoka", "Comic Sans MS", sans-serif;
-  --font-body: "Nunito", system-ui, sans-serif;
-}
-
 html,
 body {
   height: 100%;
