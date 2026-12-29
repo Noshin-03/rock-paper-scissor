@@ -1,0 +1,178 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { useHandGesture } from "@/hooks/useHandGesture";
+import { modeChoice, pickComputerChoice, resolveRound, WIN_SCORE, type Choice, type Outcome } from "@/lib/game";
+import { CameraView } from "./CameraView";
+import { Countdown } from "./Countdown";
+import { GestureBadge } from "./GestureBadge";
+import { RoundResult } from "./RoundResult";
+import { Scoreboard } from "./Scoreboard";
+import { WinnerModal } from "./WinnerModal";
+
+type Phase = "idle" | "counting" | "retrying" | "revealing" | "gameover";
+
+const COUNTDOWN_STEPS = ["3", "2", "1", "Show!"];
+const STEP_DURATION_MS = 650;
+// Gesture readings are buffered from this step onward (the final second of the countdown).
+const CAPTURE_FROM_STEP = 2;
+
+function wait(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+export function Game() {
+  const { videoRef, canvasRef, status, errorMessage, gesture, handPresent, retry } = useHandGesture();
+
+  const [scores, setScores] = useState({ player: 0, computer: 0 });
+  const [phase, setPhase] = useState<Phase>("idle");
+  const [countdownLabel, setCountdownLabel] = useState(COUNTDOWN_STEPS[0]);
+  const [retryMessage, setRetryMessage] = useState<string | null>(null);
+  const [result, setResult] = useState<{ player: Choice; computer: Choice; outcome: Outcome } | null>(null);
+
+  const capturingRef = useRef(false);
+  const bufferRef = useRef<Array<typeof gesture>>([]);
+  const busyRef = useRef(false);
+  const scoresRef = useRef(scores);
+  scoresRef.current = scores;
+
+  useEffect(() => {
+    if (capturingRef.current) bufferRef.current.push(gesture);
+  }, [gesture]);
+
+  async function playRound() {
+    if (busyRef.current) return;
+    busyRef.current = true;
+
+    setResult(null);
+    setRetryMessage(null);
+    setPhase("counting");
+    bufferRef.current = [];
+
+    for (let i = 0; i < COUNTDOWN_STEPS.length; i++) {
+      setCountdownLabel(COUNTDOWN_STEPS[i]);
+      if (i >= CAPTURE_FROM_STEP) capturingRef.current = true;
+      await wait(STEP_DURATION_MS);
+    }
+    capturingRef.current = false;
+
+    const playerChoice = modeChoice(bufferRef.current);
+
+    if (!playerChoice) {
+      setPhase("retrying");
+      setRetryMessage("Couldn't see a clear gesture — let's try that round again!");
+      await wait(1400);
+      busyRef.current = false;
+      playRound();
+      return;
+    }
+
+    const computerChoice = pickComputerChoice();
+    const outcome = resolveRound(playerChoice, computerChoice);
+    const nextScores = {
+      player: scoresRef.current.player + (outcome === "win" ? 1 : 0),
+      computer: scoresRef.current.computer + (outcome === "lose" ? 1 : 0),
+    };
+
+    setScores(nextScores);
+    setResult({ player: playerChoice, computer: computerChoice, outcome });
+    busyRef.current = false;
+
+    if (nextScores.player >= WIN_SCORE || nextScores.computer >= WIN_SCORE) {
+      await wait(900);
+      setPhase("gameover");
+    } else {
+      setPhase("revealing");
+    }
+  }
+
+  function resetGame() {
+    setScores({ player: 0, computer: 0 });
+    setResult(null);
+    setRetryMessage(null);
+    setPhase("idle");
+  }
+
+  const statusText = phase === "counting" ? "Get ready…" : "Press Start when you're ready.";
+  const startLabel = phase === "revealing" ? "Next Round" : "Start";
+  const startDisabled = status !== "ready" || phase === "counting" || phase === "retrying" || phase === "gameover";
+
+  return (
+    <main className="mx-auto flex min-h-screen max-w-4xl flex-col gap-6 p-4 sm:p-6">
+      <header className="text-center">
+        <h1 className="font-display text-3xl font-semibold sm:text-4xl">
+          <span className="text-rock">Rock</span> · <span className="text-paper">Paper</span> ·{" "}
+          <span className="text-scissors">Scissors</span>
+        </h1>
+        <p className="mt-1 font-semibold text-ink-dim">Play with your hand, right from the camera. First to 5 wins.</p>
+      </header>
+
+      <div className="grid gap-5 md:grid-cols-[1.1fr_0.9fr] md:items-start">
+        <section className="rounded-3xl border border-white/10 bg-panel p-4 shadow-xl">
+          <div className="relative">
+            <CameraView
+              videoRef={videoRef}
+              canvasRef={canvasRef}
+              status={status}
+              errorMessage={errorMessage}
+              onRetry={retry}
+            />
+            {phase === "counting" && <Countdown label={countdownLabel} />}
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <GestureBadge gesture={gesture} />
+            <span className="text-sm font-semibold text-ink-dim">
+              {handPresent ? "Hand in frame" : "No hand in frame"}
+            </span>
+          </div>
+
+          <div className="mt-4 grid grid-cols-3 gap-2 text-center text-sm font-bold text-ink-dim">
+            <div className="rounded-xl bg-panel-2 p-3">
+              <span className="mb-1 block text-2xl">✊</span>Rock — fist
+            </div>
+            <div className="rounded-xl bg-panel-2 p-3">
+              <span className="mb-1 block text-2xl">✋</span>Paper — open hand
+            </div>
+            <div className="rounded-xl bg-panel-2 p-3">
+              <span className="mb-1 block text-2xl">✌️</span>Scissors — two fingers
+            </div>
+          </div>
+        </section>
+
+        <section className="rounded-3xl border border-white/10 bg-panel p-4 shadow-xl">
+          <Scoreboard player={scores.player} computer={scores.computer} />
+
+          <RoundResult result={result} retryMessage={retryMessage} statusText={statusText} />
+
+          <div className="flex gap-3">
+            <button
+              onClick={playRound}
+              disabled={startDisabled}
+              className="flex-1 rounded-2xl bg-paper px-6 py-3 font-display text-lg font-semibold text-bg-deep shadow-[0_8px_0_0_#b57a00] transition active:translate-y-1.5 active:shadow-none disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none disabled:active:translate-y-0"
+            >
+              {startLabel}
+            </button>
+            <button
+              onClick={resetGame}
+              className="rounded-2xl bg-panel-2 px-5 py-3 font-display font-semibold shadow-[0_8px_0_0_#140c24] transition active:translate-y-1.5 active:shadow-none"
+            >
+              Reset score
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <footer className="mx-auto max-w-xl text-center text-sm font-semibold text-ink-dim">
+        Hand tracking runs locally in your browser — your camera feed never leaves this device.
+      </footer>
+
+      <WinnerModal
+        open={phase === "gameover"}
+        playerWon={scores.player >= WIN_SCORE}
+        scores={scores}
+        onPlayAgain={resetGame}
+      />
+    </main>
+  );
+}
