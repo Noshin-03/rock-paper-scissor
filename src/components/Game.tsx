@@ -101,7 +101,7 @@ export function Game() {
   const startDisabled = status !== "ready" || phase === "counting" || phase === "retrying" || phase === "gameover";
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-4xl flex-col gap-7 p-4 sm:p-8">
+    <main className="mx-auto flex min-h-screen max-w-3xl flex-col gap-7 p-4 sm:p-8">
       <header className="pt-2 text-center">
         <span className="inline-block rounded-full bg-panel-2 px-3 py-1 text-[11px] font-extrabold uppercase tracking-widest text-ink-dim">
           On-device camera AI
@@ -116,7 +116,7 @@ export function Game() {
         </p>
       </header>
 
-      <div className="grid gap-5 md:grid-cols-[1.1fr_0.9fr] md:items-start">
+      <div className="flex flex-col gap-5">
         <section className="rounded-[28px] border border-white/10 bg-panel p-4 shadow-2xl shadow-black/30 sm:p-5">
           <div className="relative">
             <CameraView
@@ -150,9 +150,14 @@ export function Game() {
         </section>
 
         <section className="flex flex-col gap-4 rounded-[28px] border border-white/10 bg-panel p-4 shadow-2xl shadow-black/30 sm:p-5">
-          <Scoreboard player={scores.player} computer={scores.computer} />
-
-          <RoundResult result={result} retryMessage={retryMessage} statusText={statusText} />
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-stretch">
+            <div className="flex sm:w-64 sm:flex-none sm:flex-col sm:justify-center">
+              <Scoreboard player={scores.player} computer={scores.computer} />
+            </div>
+            <div className="flex-1">
+              <RoundResult result={result} retryMessage={retryMessage} statusText={statusText} />
+            </div>
+          </div>
 
           <div className="flex gap-3">
             <button
