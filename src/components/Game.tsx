@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { useHandGesture } from "@/hooks/useHandGesture";
 import { modeChoice, pickComputerChoice, resolveRound, WIN_SCORE, type Choice, type Outcome } from "@/lib/game";
+import { playCountdownTick, playGoSound, playLoseSound, playTieSound, playWinSound, setMuted } from "@/lib/sound";
 import { CameraView } from "./CameraView";
 import { Countdown } from "./Countdown";
 import { GestureBadge } from "./GestureBadge";
@@ -34,6 +35,7 @@ export function Game() {
   const [countdownLabel, setCountdownLabel] = useState(COUNTDOWN_STEPS[0]);
   const [retryMessage, setRetryMessage] = useState<string | null>(null);
   const [result, setResult] = useState<{ player: Choice; computer: Choice; outcome: Outcome } | null>(null);
+  const [muted, setMutedState] = useState(false);
 
   const bufferRef = useRef<Array<typeof gesture>>([]);
   const busyRef = useRef(false);
@@ -52,6 +54,8 @@ export function Game() {
     let sampleId: ReturnType<typeof setInterval> | null = null;
     for (let i = 0; i < COUNTDOWN_STEPS.length; i++) {
       setCountdownLabel(COUNTDOWN_STEPS[i]);
+      if (i === COUNTDOWN_STEPS.length - 1) playGoSound();
+      else playCountdownTick();
       if (i === CAPTURE_FROM_STEP) {
         sampleId = setInterval(() => bufferRef.current.push(gestureRef.current), SAMPLE_INTERVAL_MS);
       }
@@ -72,6 +76,10 @@ export function Game() {
 
     const computerChoice = pickComputerChoice();
     const outcome = resolveRound(playerChoice, computerChoice);
+    if (outcome === "win") playWinSound();
+    else if (outcome === "lose") playLoseSound();
+    else playTieSound();
+
     const nextScores = {
       player: scoresRef.current.player + (outcome === "win" ? 1 : 0),
       computer: scoresRef.current.computer + (outcome === "lose" ? 1 : 0),
@@ -94,6 +102,12 @@ export function Game() {
     setResult(null);
     setRetryMessage(null);
     setPhase("idle");
+  }
+
+  function toggleMute() {
+    const next = !muted;
+    setMutedState(next);
+    setMuted(next);
   }
 
   const statusText = phase === "counting" ? "Get ready…" : "Press Start when you're ready.";
@@ -167,6 +181,13 @@ export function Game() {
               className="rounded-2xl bg-panel-2 px-5 py-3.5 font-display font-semibold text-ink-dim shadow-[0_8px_0_0_#0a0c0f] transition hover:text-ink active:translate-y-1.5 active:shadow-none"
             >
               Reset
+            </button>
+            <button
+              onClick={toggleMute}
+              aria-label={muted ? "Unmute sound" : "Mute sound"}
+              className="rounded-2xl bg-panel-2 px-4 py-3.5 text-xl shadow-[0_8px_0_0_#0a0c0f] transition active:translate-y-1.5 active:shadow-none"
+            >
+              {muted ? "🔇" : "🔊"}
             </button>
           </div>
         </section>
