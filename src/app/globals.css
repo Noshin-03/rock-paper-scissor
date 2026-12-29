@@ -1,0 +1,17 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-display: "Fredoka", "Comic Sans MS", sans-serif;
+  --font-body: "Nunito", system-ui, sans-serif;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: radial-gradient(circle at 20% 0%, #28184a 0%, #1c1132 45%, #140c24 100%);
+}
