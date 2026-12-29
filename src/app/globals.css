@@ -9,4 +9,45 @@ body {
 
 body {
   background: radial-gradient(circle at 20% 0%, #28184a 0%, #1c1132 45%, #140c24 100%);
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Soft, fixed color blobs behind the app for depth — purely decorative. */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  width: 42vw;
+  height: 42vw;
+  border-radius: 9999px;
+  filter: blur(90px);
+  opacity: 0.22;
+  z-index: -10;
+  pointer-events: none;
+}
+body::before {
+  top: -10vw;
+  right: -8vw;
+  background: #06d6a0;
+}
+body::after {
+  bottom: -14vw;
+  left: -10vw;
+  background: #ff5d5d;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pulse-dot {
+    animation: pulse-dot 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes pulse-dot {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(6, 214, 160, 0.55);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(6, 214, 160, 0);
+  }
 }

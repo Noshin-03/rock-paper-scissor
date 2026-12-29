@@ -13,7 +13,11 @@ interface CameraViewProps {
 /** The camera feed with a landmark overlay, plus loading/error states. */
 export function CameraView({ videoRef, canvasRef, status, errorMessage, onRetry }: CameraViewProps) {
   return (
-    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border-2 border-white/10 bg-bg-deep">
+    <div
+      className={`relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-bg-deep ring-2 transition-colors ${
+        status === "ready" ? "ring-scissors/50" : "ring-white/10"
+      }`}
+    >
       {/* Hidden source element — the canvas below is what's actually shown, mirrored for a natural selfie view. */}
       <video ref={videoRef} playsInline muted className="hidden" />
       <canvas
@@ -21,6 +25,13 @@ export function CameraView({ videoRef, canvasRef, status, errorMessage, onRetry 
         className="h-full w-full -scale-x-100 object-cover"
         aria-label="Live camera feed with hand tracking overlay"
       />
+
+      {status === "ready" && (
+        <div className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-black/45 px-2.5 py-1 backdrop-blur-sm">
+          <span className="pulse-dot h-2 w-2 rounded-full bg-scissors" />
+          <span className="text-xs font-bold uppercase tracking-wide text-white">Live</span>
+        </div>
+      )}
 
       {status !== "ready" && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-bg-deep/95 p-6 text-center">

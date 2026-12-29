@@ -98,17 +98,23 @@ export function Game() {
   const startDisabled = status !== "ready" || phase === "counting" || phase === "retrying" || phase === "gameover";
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-4xl flex-col gap-6 p-4 sm:p-6">
-      <header className="text-center">
-        <h1 className="font-display text-3xl font-semibold sm:text-4xl">
-          <span className="text-rock">Rock</span> · <span className="text-paper">Paper</span> ·{" "}
+    <main className="mx-auto flex min-h-screen max-w-4xl flex-col gap-7 p-4 sm:p-8">
+      <header className="pt-2 text-center">
+        <span className="inline-block rounded-full bg-panel-2 px-3 py-1 text-[11px] font-extrabold uppercase tracking-widest text-ink-dim">
+          On-device camera AI
+        </span>
+        <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight sm:text-5xl">
+          <span className="text-rock">Rock</span> <span className="text-ink-dim">·</span>{" "}
+          <span className="text-paper">Paper</span> <span className="text-ink-dim">·</span>{" "}
           <span className="text-scissors">Scissors</span>
         </h1>
-        <p className="mt-1 font-semibold text-ink-dim">Play with your hand, right from the camera. First to 5 wins.</p>
+        <p className="mx-auto mt-2 max-w-sm font-semibold text-ink-dim">
+          Play with your hand, right from the camera. First to {WIN_SCORE} wins.
+        </p>
       </header>
 
       <div className="grid gap-5 md:grid-cols-[1.1fr_0.9fr] md:items-start">
-        <section className="rounded-3xl border border-white/10 bg-panel p-4 shadow-xl">
+        <section className="rounded-[28px] border border-white/10 bg-panel p-4 shadow-2xl shadow-black/30 sm:p-5">
           <div className="relative">
             <CameraView
               videoRef={videoRef}
@@ -128,19 +134,19 @@ export function Game() {
           </div>
 
           <div className="mt-4 grid grid-cols-3 gap-2 text-center text-sm font-bold text-ink-dim">
-            <div className="rounded-xl bg-panel-2 p-3">
+            <div className="rounded-2xl bg-panel-2 p-3 transition-colors">
               <span className="mb-1 block text-2xl">✊</span>Rock — fist
             </div>
-            <div className="rounded-xl bg-panel-2 p-3">
+            <div className="rounded-2xl bg-panel-2 p-3 transition-colors">
               <span className="mb-1 block text-2xl">✋</span>Paper — open hand
             </div>
-            <div className="rounded-xl bg-panel-2 p-3">
+            <div className="rounded-2xl bg-panel-2 p-3 transition-colors">
               <span className="mb-1 block text-2xl">✌️</span>Scissors — two fingers
             </div>
           </div>
         </section>
 
-        <section className="rounded-3xl border border-white/10 bg-panel p-4 shadow-xl">
+        <section className="flex flex-col gap-4 rounded-[28px] border border-white/10 bg-panel p-4 shadow-2xl shadow-black/30 sm:p-5">
           <Scoreboard player={scores.player} computer={scores.computer} />
 
           <RoundResult result={result} retryMessage={retryMessage} statusText={statusText} />
@@ -149,21 +155,22 @@ export function Game() {
             <button
               onClick={playRound}
               disabled={startDisabled}
-              className="flex-1 rounded-2xl bg-paper px-6 py-3 font-display text-lg font-semibold text-bg-deep shadow-[0_8px_0_0_#b57a00] transition active:translate-y-1.5 active:shadow-none disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none disabled:active:translate-y-0"
+              className="flex-1 rounded-2xl bg-gradient-to-b from-paper to-amber-500 px-6 py-3.5 font-display text-lg font-semibold text-bg-deep shadow-[0_8px_0_0_#b57a00] transition active:translate-y-1.5 active:shadow-none disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none disabled:active:translate-y-0"
             >
               {startLabel}
             </button>
             <button
               onClick={resetGame}
-              className="rounded-2xl bg-panel-2 px-5 py-3 font-display font-semibold shadow-[0_8px_0_0_#140c24] transition active:translate-y-1.5 active:shadow-none"
+              className="rounded-2xl bg-panel-2 px-5 py-3.5 font-display font-semibold text-ink-dim shadow-[0_8px_0_0_#140c24] transition hover:text-ink active:translate-y-1.5 active:shadow-none"
             >
-              Reset score
+              Reset
             </button>
           </div>
         </section>
       </div>
 
-      <footer className="mx-auto max-w-xl text-center text-sm font-semibold text-ink-dim">
+      <footer className="mx-auto flex items-center gap-2 rounded-full bg-panel-2/60 px-4 py-2 text-xs font-bold text-ink-dim">
+        <span aria-hidden="true">🔒</span>
         Hand tracking runs locally in your browser — your camera feed never leaves this device.
       </footer>
 

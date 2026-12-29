@@ -27,11 +27,11 @@ export function RoundResult({ result, retryMessage, statusText }: RoundResultPro
   if (result) {
     const banner = BANNER[result.outcome];
     return (
-      <div className="flex min-h-[170px] flex-col items-center justify-center gap-3 text-center">
-        <div className="flex items-center justify-center gap-6">
-          <ChoiceDisplay choice={result.player} label="You" />
-          <span className="font-display text-ink-dim">vs</span>
-          <ChoiceDisplay choice={result.computer} label="Computer" />
+      <div className="flex min-h-[170px] flex-col items-center justify-center gap-4 text-center">
+        <div className="flex items-center justify-center gap-4">
+          <ChoiceDisplay choice={result.player} label="You" won={result.outcome === "win"} />
+          <span className="font-display text-sm font-bold text-ink-dim">vs</span>
+          <ChoiceDisplay choice={result.computer} label="Computer" won={result.outcome === "lose"} />
         </div>
         <p className={`animate-slide-up font-display text-2xl font-bold ${banner.className}`}>{banner.text}</p>
       </div>
@@ -45,9 +45,13 @@ export function RoundResult({ result, retryMessage, statusText }: RoundResultPro
   );
 }
 
-function ChoiceDisplay({ choice, label }: { choice: Choice; label: string }) {
+function ChoiceDisplay({ choice, label, won }: { choice: Choice; label: string; won: boolean }) {
   return (
-    <div className="flex flex-col items-center gap-1">
+    <div
+      className={`flex flex-col items-center gap-1.5 rounded-2xl border px-5 py-3 transition-colors ${
+        won ? "border-scissors/40 bg-scissors/10" : "border-white/10 bg-panel-2"
+      }`}
+    >
       <span className="animate-pop text-5xl">{EMOJI[choice]}</span>
       <span className="text-xs font-extrabold uppercase tracking-wide text-ink-dim">{label}</span>
     </div>

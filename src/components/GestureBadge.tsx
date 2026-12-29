@@ -18,9 +18,11 @@ export function GestureBadge({ gesture }: GestureBadgeProps) {
 
   return (
     <div
-      className={`inline-flex items-center gap-2 rounded-full border border-white/10 bg-panel-2 px-4 py-2 font-bold ${color} transition-colors`}
+      className={`inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-panel-2 py-2 pl-2.5 pr-4 font-bold shadow-inner transition-colors ${color}`}
     >
-      <span className="text-xl drop-shadow-[0_0_6px_currentColor]">{emoji}</span>
+      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/5 text-xl drop-shadow-[0_0_8px_currentColor]">
+        {emoji}
+      </span>
       <span>{label}</span>
     </div>
   );

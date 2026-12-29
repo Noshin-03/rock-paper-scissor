@@ -34,9 +34,17 @@ function describeCameraError(error: unknown): string {
   return "Couldn't access the camera. Check your browser's camera permissions and try again.";
 }
 
-/** Draws the detected hand's landmarks and connecting lines onto the overlay canvas. */
-function drawLandmarks(ctx: CanvasRenderingContext2D, result: HandLandmarkerResult, width: number, height: number) {
+/** Draws the current video frame, then the detected hand's landmarks on top of it. */
+function drawFrame(
+  ctx: CanvasRenderingContext2D,
+  video: HTMLVideoElement,
+  result: HandLandmarkerResult,
+  width: number,
+  height: number
+) {
   ctx.clearRect(0, 0, width, height);
+  ctx.drawImage(video, 0, 0, width, height);
+
   const connections: Array<[number, number]> = [
     [0, 1], [1, 2], [2, 3], [3, 4], // thumb
     [0, 5], [5, 6], [6, 7], [7, 8], // index
@@ -48,17 +56,21 @@ function drawLandmarks(ctx: CanvasRenderingContext2D, result: HandLandmarkerResu
 
   for (const landmarks of result.landmarks) {
     ctx.strokeStyle = "#06d6a0";
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 4;
+    ctx.lineCap = "round";
+    ctx.shadowColor = "#06d6a0";
+    ctx.shadowBlur = 8;
     for (const [a, b] of connections) {
       ctx.beginPath();
       ctx.moveTo(landmarks[a].x * width, landmarks[a].y * height);
       ctx.lineTo(landmarks[b].x * width, landmarks[b].y * height);
       ctx.stroke();
     }
+    ctx.shadowBlur = 0;
     ctx.fillStyle = "#ffb703";
     for (const point of landmarks) {
       ctx.beginPath();
-      ctx.arc(point.x * width, point.y * height, 3, 0, 2 * Math.PI);
+      ctx.arc(point.x * width, point.y * height, 4, 0, 2 * Math.PI);
       ctx.fill();
     }
   }
@@ -123,7 +135,7 @@ export function useHandGesture(): UseHandGesture {
             canvas.width = videoRef.current.videoWidth;
             canvas.height = videoRef.current.videoHeight;
             const ctx = canvas.getContext("2d");
-            if (ctx) drawLandmarks(ctx, result, canvas.width, canvas.height);
+            if (ctx) drawFrame(ctx, videoRef.current, result, canvas.width, canvas.height);
           }
 
           if (result.landmarks.length > 0) {
