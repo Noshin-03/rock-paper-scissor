@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useHandGesture } from "@/hooks/useHandGesture";
 import { modeChoice, pickComputerChoice, resolveRound, WIN_SCORE, type Choice, type Outcome } from "@/lib/game";
 import { playCountdownTick, playGoSound, playLoseSound, playTieSound, playWinSound, setMuted } from "@/lib/sound";
@@ -22,13 +22,18 @@ const CAPTURE_FROM_STEP = 3;
 // React skips re-renders when a state update repeats the same value — which
 // is exactly what happens when the player holds a steady gesture.
 const SAMPLE_INTERVAL_MS = 80;
+// How long a thumbs-up must be held to trigger start/restart, and how often
+// the hold is checked.
+const THUMBS_UP_HOLD_MS = 1000;
+const THUMBS_UP_CHECK_MS = 50;
 
 function wait(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 export function Game() {
-  const { videoRef, canvasRef, status, errorMessage, gesture, gestureRef, handPresent, retry } = useHandGesture();
+  const { videoRef, canvasRef, status, errorMessage, gesture, gestureRef, thumbsUpRef, handPresent, retry } =
+    useHandGesture();
 
   const [scores, setScores] = useState({ player: 0, computer: 0 });
   const [phase, setPhase] = useState<Phase>("idle");
@@ -36,6 +41,7 @@ export function Game() {
   const [retryMessage, setRetryMessage] = useState<string | null>(null);
   const [result, setResult] = useState<{ player: Choice; computer: Choice; outcome: Outcome } | null>(null);
   const [muted, setMutedState] = useState(false);
+  const [thumbsUpProgress, setThumbsUpProgress] = useState(0);
 
   const bufferRef = useRef<Array<typeof gesture>>([]);
   const busyRef = useRef(false);
@@ -110,6 +116,40 @@ export function Game() {
     setMuted(next);
   }
 
+  // Hold a thumbs-up for THUMBS_UP_HOLD_MS to start (phase "idle") or
+  // restart (phase "gameover") the game hands-free. Only armed in those two
+  // phases, so thumbs-up never fires mid-round.
+  const canThumbsUpTrigger = status === "ready" && (phase === "idle" || phase === "gameover");
+  useEffect(() => {
+    if (!canThumbsUpTrigger) {
+      setThumbsUpProgress(0);
+      return;
+    }
+
+    let holdStart: number | null = null;
+    const intervalId = setInterval(() => {
+      if (!thumbsUpRef.current) {
+        holdStart = null;
+        setThumbsUpProgress(0);
+        return;
+      }
+
+      if (holdStart === null) holdStart = Date.now();
+      const progress = Math.min(1, (Date.now() - holdStart) / THUMBS_UP_HOLD_MS);
+      setThumbsUpProgress(progress);
+
+      if (progress >= 1) {
+        holdStart = null;
+        setThumbsUpProgress(0);
+        if (phase === "gameover") resetGame();
+        playRound();
+      }
+    }, THUMBS_UP_CHECK_MS);
+
+    return () => clearInterval(intervalId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [canThumbsUpTrigger, phase]);
+
   const statusText = phase === "counting" ? "Get ready…" : "Press Start when you're ready.";
   const startLabel = phase === "revealing" ? "Next Round" : "Start";
   const startDisabled = status !== "ready" || phase === "counting" || phase === "retrying" || phase === "gameover";
@@ -139,6 +179,8 @@ export function Game() {
               status={status}
               errorMessage={errorMessage}
               onRetry={retry}
+              thumbsUpProgress={thumbsUpProgress}
+              thumbsUpVisible={canThumbsUpTrigger}
             />
             {phase === "counting" && <Countdown label={countdownLabel} />}
           </div>

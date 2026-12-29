@@ -16,6 +16,8 @@ const FINGERS = [
 ] as const;
 
 const WRIST = 0;
+const THUMB_TIP = 4;
+const THUMB_MCP = 2;
 
 function distance(a: Landmark, b: Landmark): number {
   return Math.hypot(a.x - b.x, a.y - b.y);
@@ -41,4 +43,22 @@ export function classifyGesture(landmarks: Landmark[]): Gesture {
   if (extendedCount === 4) return "paper";
   if (index && middle && !ring && !pinky) return "scissors";
   return "unclear";
+}
+
+/**
+ * True when the thumb is clearly extended upward with the other four
+ * fingers folded — used as a hands-free "hold to start/restart" trigger.
+ * Unlike classifyGesture, this does assume the hand is held roughly
+ * upright, since "pointing up" is inherently about on-screen orientation.
+ */
+export function isThumbsUp(landmarks: Landmark[]): boolean {
+  const wrist = landmarks[WRIST];
+  const fingersFolded = FINGERS.every(
+    ({ tip, pip }) => distance(wrist, landmarks[tip]) <= distance(wrist, landmarks[pip]) * 1.1
+  );
+  if (!fingersFolded) return false;
+
+  const thumbExtended = distance(wrist, landmarks[THUMB_TIP]) > distance(wrist, landmarks[THUMB_MCP]) * 1.4;
+  const thumbPointsUp = landmarks[THUMB_TIP].y < wrist.y - 0.08;
+  return thumbExtended && thumbPointsUp;
 }

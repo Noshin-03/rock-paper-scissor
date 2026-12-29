@@ -2,7 +2,7 @@
 
 import { FilesetResolver, HandLandmarker, type HandLandmarkerResult } from "@mediapipe/tasks-vision";
 import { useEffect, useRef, useState } from "react";
-import { classifyGesture, type Gesture } from "@/lib/gesture";
+import { classifyGesture, isThumbsUp, type Gesture } from "@/lib/gesture";
 
 export type CameraStatus = "loading" | "ready" | "error";
 
@@ -14,6 +14,8 @@ interface UseHandGesture {
   gesture: Gesture | "none";
   /** Mirrors `gesture` on every detected frame, even when the value repeats — use this to sample readings over time (e.g. during capture), since React skips re-renders for unchanged state. */
   gestureRef: React.MutableRefObject<Gesture | "none">;
+  /** True on every frame a thumbs-up is detected — used to drive the hold-to-start/restart trigger. */
+  thumbsUpRef: React.MutableRefObject<boolean>;
   handPresent: boolean;
   retry: () => void;
 }
@@ -91,6 +93,7 @@ export function useHandGesture(): UseHandGesture {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [gesture, setGesture] = useState<Gesture | "none">("none");
   const gestureRef = useRef<Gesture | "none">("none");
+  const thumbsUpRef = useRef(false);
   const [handPresent, setHandPresent] = useState(false);
   const [retryToken, setRetryToken] = useState(0);
 
@@ -144,10 +147,12 @@ export function useHandGesture(): UseHandGesture {
           if (result.landmarks.length > 0) {
             const detected = classifyGesture(result.landmarks[0]);
             gestureRef.current = detected;
+            thumbsUpRef.current = isThumbsUp(result.landmarks[0]);
             setHandPresent(true);
             setGesture(detected);
           } else {
             gestureRef.current = "none";
+            thumbsUpRef.current = false;
             setHandPresent(false);
             setGesture("none");
           }
@@ -180,6 +185,7 @@ export function useHandGesture(): UseHandGesture {
     errorMessage,
     gesture,
     gestureRef,
+    thumbsUpRef,
     handPresent,
     retry: () => setRetryToken((token) => token + 1),
   };

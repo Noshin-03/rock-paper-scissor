@@ -1,6 +1,7 @@
 "use client";
 
 import type { CameraStatus } from "@/hooks/useHandGesture";
+import { ThumbsUpRing } from "./ThumbsUpRing";
 
 interface CameraViewProps {
   videoRef: React.RefObject<HTMLVideoElement>;
@@ -8,10 +9,20 @@ interface CameraViewProps {
   status: CameraStatus;
   errorMessage: string | null;
   onRetry: () => void;
+  thumbsUpProgress: number;
+  thumbsUpVisible: boolean;
 }
 
 /** The camera feed with a landmark overlay, plus loading/error states. */
-export function CameraView({ videoRef, canvasRef, status, errorMessage, onRetry }: CameraViewProps) {
+export function CameraView({
+  videoRef,
+  canvasRef,
+  status,
+  errorMessage,
+  onRetry,
+  thumbsUpProgress,
+  thumbsUpVisible,
+}: CameraViewProps) {
   return (
     <div
       className={`relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-bg-deep ring-2 transition-colors ${
@@ -32,6 +43,8 @@ export function CameraView({ videoRef, canvasRef, status, errorMessage, onRetry 
           <span className="text-xs font-bold uppercase tracking-wide text-white">Live</span>
         </div>
       )}
+
+      <ThumbsUpRing progress={thumbsUpProgress} visible={thumbsUpVisible} />
 
       {status !== "ready" && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-bg-deep/95 p-6 text-center">
