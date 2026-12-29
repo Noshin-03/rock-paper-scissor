@@ -14,8 +14,8 @@ type Phase = "idle" | "counting" | "retrying" | "revealing" | "gameover";
 
 const COUNTDOWN_STEPS = ["Rock", "Paper", "Scissor", "Go!"];
 const STEP_DURATION_MS = 650;
-// Gesture readings are sampled from this step onward (the final second of the countdown).
-const CAPTURE_FROM_STEP = 2;
+// Gesture readings are sampled from this step onward — "Go!", the final step.
+const CAPTURE_FROM_STEP = 3;
 // How often to sample the live gesture while capturing. Sampling on an
 // interval (rather than reacting to gesture state changes) matters because
 // React skips re-renders when a state update repeats the same value — which
