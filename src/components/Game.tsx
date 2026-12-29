@@ -101,7 +101,7 @@ export function Game() {
   const startDisabled = status !== "ready" || phase === "counting" || phase === "retrying" || phase === "gameover";
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-3xl flex-col gap-7 p-4 sm:p-8">
+    <main className="mx-auto flex min-h-screen max-w-6xl flex-col gap-7 p-4 sm:p-8">
       <header className="pt-2 text-center">
         <span className="inline-block rounded-full bg-panel-2 px-3 py-1 text-[11px] font-extrabold uppercase tracking-widest text-ink-dim">
           On-device camera AI
@@ -116,7 +116,7 @@ export function Game() {
         </p>
       </header>
 
-      <div className="flex flex-col gap-5">
+      <div className="grid gap-5 lg:grid-cols-[1.3fr_1fr] lg:items-start">
         <section className="rounded-[28px] border border-white/10 bg-panel p-4 shadow-2xl shadow-black/30 sm:p-5">
           <div className="relative">
             <CameraView
@@ -150,26 +150,21 @@ export function Game() {
         </section>
 
         <section className="flex flex-col gap-4 rounded-[28px] border border-white/10 bg-panel p-4 shadow-2xl shadow-black/30 sm:p-5">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-stretch">
-            <div className="flex sm:w-64 sm:flex-none sm:flex-col sm:justify-center">
-              <Scoreboard player={scores.player} computer={scores.computer} />
-            </div>
-            <div className="flex-1">
-              <RoundResult result={result} retryMessage={retryMessage} statusText={statusText} />
-            </div>
-          </div>
+          <Scoreboard player={scores.player} computer={scores.computer} />
+
+          <RoundResult result={result} retryMessage={retryMessage} statusText={statusText} />
 
           <div className="flex gap-3">
             <button
               onClick={playRound}
               disabled={startDisabled}
-              className="flex-1 rounded-2xl bg-gradient-to-b from-paper to-amber-500 px-6 py-3.5 font-display text-lg font-semibold text-bg-deep shadow-[0_8px_0_0_#b57a00] transition active:translate-y-1.5 active:shadow-none disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none disabled:active:translate-y-0"
+              className="flex-1 rounded-2xl bg-gradient-to-b from-paper to-[#a3824c] px-6 py-3.5 font-display text-lg font-semibold text-bg-deep shadow-[0_8px_0_0_#7d6336] transition active:translate-y-1.5 active:shadow-none disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none disabled:active:translate-y-0"
             >
               {startLabel}
             </button>
             <button
               onClick={resetGame}
-              className="rounded-2xl bg-panel-2 px-5 py-3.5 font-display font-semibold text-ink-dim shadow-[0_8px_0_0_#140c24] transition hover:text-ink active:translate-y-1.5 active:shadow-none"
+              className="rounded-2xl bg-panel-2 px-5 py-3.5 font-display font-semibold text-ink-dim shadow-[0_8px_0_0_#0a0c0f] transition hover:text-ink active:translate-y-1.5 active:shadow-none"
             >
               Reset
             </button>

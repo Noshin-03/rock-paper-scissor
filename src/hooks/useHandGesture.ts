@@ -57,11 +57,11 @@ function drawFrame(
   ];
 
   for (const landmarks of result.landmarks) {
-    ctx.strokeStyle = "#06d6a0";
+    ctx.strokeStyle = "#6fa98c";
     ctx.lineWidth = 4;
     ctx.lineCap = "round";
-    ctx.shadowColor = "#06d6a0";
-    ctx.shadowBlur = 8;
+    ctx.shadowColor = "#6fa98c";
+    ctx.shadowBlur = 6;
     for (const [a, b] of connections) {
       ctx.beginPath();
       ctx.moveTo(landmarks[a].x * width, landmarks[a].y * height);
@@ -69,7 +69,7 @@ function drawFrame(
       ctx.stroke();
     }
     ctx.shadowBlur = 0;
-    ctx.fillStyle = "#ffb703";
+    ctx.fillStyle = "#c9a361";
     for (const point of landmarks) {
       ctx.beginPath();
       ctx.arc(point.x * width, point.y * height, 4, 0, 2 * Math.PI);

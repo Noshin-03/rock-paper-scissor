@@ -19,7 +19,7 @@ export function WinnerModal({ open, playerWon, scores, onPlayAgain }: WinnerModa
         </p>
         <button
           onClick={onPlayAgain}
-          className="rounded-2xl bg-paper px-7 py-3 font-display text-lg font-semibold text-bg-deep shadow-[0_8px_0_0_#b57a00] transition active:translate-y-1.5 active:shadow-none"
+          className="rounded-2xl bg-paper px-7 py-3 font-display text-lg font-semibold text-bg-deep shadow-[0_8px_0_0_#7d6336] transition active:translate-y-1.5 active:shadow-none"
         >
           Play Again
         </button>

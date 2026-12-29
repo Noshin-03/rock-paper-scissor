@@ -52,7 +52,7 @@ export function CameraView({ videoRef, canvasRef, status, errorMessage, onRetry 
               <p className="max-w-xs text-sm font-medium text-ink-dim">{errorMessage}</p>
               <button
                 onClick={onRetry}
-                className="mt-2 rounded-xl bg-panel-2 px-5 py-2 font-display font-semibold shadow-[0_6px_0_0_#140c24] transition active:translate-y-1 active:shadow-none"
+                className="mt-2 rounded-xl bg-panel-2 px-5 py-2 font-display font-semibold shadow-[0_6px_0_0_#0a0c0f] transition active:translate-y-1 active:shadow-none"
               >
                 Try again
               </button>

@@ -5,15 +5,15 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        rock: "#ff5d5d",
-        paper: "#ffb703",
-        scissors: "#06d6a0",
-        ink: "#f4f0ff",
-        "ink-dim": "#b9aede",
-        panel: "#2a1a4a",
-        "panel-2": "#332059",
-        bg: "#1c1132",
-        "bg-deep": "#140c24",
+        rock: "#c47464",
+        paper: "#c9a361",
+        scissors: "#6fa98c",
+        ink: "#e9ebef",
+        "ink-dim": "#8b93a1",
+        panel: "#20242c",
+        "panel-2": "#2a2f38",
+        bg: "#15181e",
+        "bg-deep": "#101317",
       },
       fontFamily: {
         display: ["var(--font-display)", "sans-serif"],
